@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Janice — Premium Saving Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for gorgeous analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for clean iconography -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050507;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* Custom Pink and Neon glows */
+        .text-neon-pink {
+            color: #ff2a8d;
+            text-shadow: 0 0 10px rgba(255, 42, 141, 0.4);
+        }
+        
+        .bg-neon-pink {
+            background-color: #ff2a8d;
+        }
+
+        .border-neon-pink {
+            border-color: #ff2a8d;
+        }
+
+        .shadow-neon-pink {
+            box-shadow: 0 0 20px rgba(255, 42, 141, 0.35);
+        }
+
+        .shadow-neon-pink-hover:hover {
+            box-shadow: 0 0 30px rgba(255, 42, 141, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0d12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff2a8d;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e01b75;
+        }
+
+        /* Coin drop keyframes */
+        @keyframes coinDrop {
+            0% {
+                transform: translateY(-80px) scale(0.6);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(10px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .coin-animation {
+            animation: coinDrop 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* Piggy bank shake */
+        @keyframes piggyShake {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            20%, 60% { transform: scale(1.05) rotate(-4deg); }
+            40%, 80% { transform: scale(1.05) rotate(4deg); }
+        }
+
+        .shake-active {
+            animation: piggyShake 0.4s ease-in-out;
+        }
+
+        /* Glowing circular progress indicator */
+        .progress-circle {
+            transition: stroke-dashoffset 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12 flex flex-col justify-between">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-zinc-800/80 bg-zinc-950/60 backdrop-blur-md sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-600 to-rose-400 flex items-center justify-center shadow-neon-pink">
+                    <i class="fa-solid fa-piggy-bank text-white text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-rose-400">JANICE.</span>
+                    <span class="text-[9px] block text-zinc-500 font-semibold tracking-widest uppercase">Your Ultimate Saving Ally</span>
+                </div>
+            </div>
+
+            <!-- Header Quick Info & Reset (Simulating a Premium Dashboard) -->
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-2 bg-zinc-900 px-3.5 py-1.5 rounded-full border border-zinc-800">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold text-zinc-300">Live Savings Mode</span>
+                </div>
+                <button onclick="openModal('resetModal')" class="text-xs text-zinc-500 hover:text-rose-400 transition-colors bg-zinc-900/40 hover:bg-rose-950/20 px-3 py-1.5 rounded-lg border border-zinc-800/50 hover:border-rose-900/30">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- ================= LEFT PANEL: OVERVIEW & GOALS (4 cols) ================= -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- Global Balance Card -->
+            <div class="bg-gradient-to-b from-zinc-900 to-zinc-950 p-6 rounded-3xl border border-zinc-800 relative overflow-hidden shadow-2xl">
+                <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-pink-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Total Accumulated Savings</p>
+                        <h1 class="text-4xl font-black mt-1 tracking-tight" id="globalBalance">$0.00</h1>
+                    </div>
+                    <span class="bg-pink-500/15 text-pink-400 text-xs px-2.5 py-1 rounded-full font-bold border border-pink-500/20 shadow-sm" id="savingStreakBadge">
+                        🔥 1 Day Streak
+                    </span>
+                </div>
+                
+                <!-- Quick Metric Breakdown -->
+                <div class="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-800/80">
+                    <div>
+                        <span class="text-[10px] text-zinc-500 block uppercase font-medium">Monthly Target</span>
+                        <span class="text-sm font-bold text-zinc-200" id="monthlyTargetVal">$1,500.00</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-zinc-500 block uppercase font-medium">Overall Progress</span>
+                        <span class="text-sm font-bold text-pink-400" id="overallPercent">0%</span>
+                    </div>
+                </div>
+
+                <!-- Custom visual Progress Bar -->
+                <div class="w-full bg-zinc-800 h-2 rounded-full mt-4 overflow-hidden">
+                    <div id="overallProgressBar" class="bg-gradient-to-r from-pink-600 to-rose-400 h-full w-0 transition-all duration-500 rounded-full shadow-[0_0_8px_rgba(239,68,68,0.5)]"></div>
+                </div>
+            </div>
+
+            <!-- Saving Goals Panel -->
+            <div class="bg-zinc-900/60 backdrop-blur-md p-6 rounded-3xl border border-zinc-800/80 flex flex-col flex-grow min-h-[400px]">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye text-pink-500"></i>
+                        <h2 class="text-md font-bold text-zinc-100">Savings Vaults & Goals</h2>
+                    </div>
+                    <button onclick="openModal('addGoalModal')" class="bg-pink-600/10 hover:bg-pink-600 text-pink-400 hover:text-white transition-all text-xs font-semibold px-3 py-1.5 rounded-lg border border-pink-500/20 flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus text-[10px]"></i> New Vault
+                    </button>
+                </div>
+
+                <!-- Goals List (Dynamic Container) -->
+                <div class="space-y-4 overflow-y-auto max-h-[380px] pr-1 flex-grow" id="goalsContainer">
+                    <!-- Goals injected here dynamically -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= CENTER PANEL: THE PIGGY BANK & INTERACTION (5 cols) ================= -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Interactive Piggy Bank Panel -->
+            <div class="bg-zinc-900/40 backdrop-blur-md p-6 rounded-3xl border border-zinc-800/80 flex flex-col justify-between items-center relative min-h-[430px] overflow-hidden">
+                <!-- Glowing Ambient Lights -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-600/15 rounded-full blur-[100px] pointer-events-none"></div>
+                
+                <div class="w-full flex justify-between items-center z-10">
+                    <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-widest bg-zinc-950/60 px-3 py-1 rounded-full border border-zinc-800/80">Interactive Piggy</span>
+                    <button onclick="playChime()" class="text-zinc-500 hover:text-pink-400 transition-colors" title="Test sound">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+
+                <!-- Dynamic Coin Animation Overlay -->
+                <div class="absolute inset-0 flex justify-center items-center pointer-events-none z-20" id="animationContainer">
+                    <!-- Dynamic coin elements will spawn here -->
+                </div>
+
+                <!-- Piggy Bank SVG Visualiser (Interactive & Reactive) -->
+                <div class="my-8 cursor-pointer relative group" onclick="feedPiggy(10)" id="piggyBankContainer">
+                    <!-- Floating Coin Tip -->
+                    <div class="absolute -top-12 left-1/2 -translate-x-1/2 bg-zinc-950/90 text-pink-400 text-[10px] font-extrabold px-3 py-1 rounded-full border border-pink-500/30 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-lg">
+                        ✨ Tap to Quick Add $10
+                    </div>
+                    
+                    <!-- Beautiful Custom Pink Glowing Piggy SVG -->
+                    <svg id="piggySVG" class="w-48 h-48 transition-all duration-300 drop-shadow-[0_0_20px_rgba(244,114,182,0.15)] group-hover:drop-shadow-[0_0_35px_rgba(244,114,182,0.45)] group-hover:scale-105" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Shadow -->
+                        <ellipse cx="100" cy="170" rx="55" ry="12" fill="rgba(0, 0, 0, 0.45)" />
+                        <!-- Legs -->
+                        <rect x="65" y="140" width="18" height="25" rx="6" fill="#e01b75" />
+                        <rect x="115" y="140" width="18" height="25" rx="6" fill="#e01b75" />
+                        <rect x="80" y="145" width="18" height="25" rx="6" fill="#ff2a8d" />
+                        <rect x="130" y="145" width="18" height="25" rx="6" fill="#ff2a8d" />
+                        <!-- Ears -->
+                        <polygon points="55,60 40,30 75,45" fill="#e01b75" rx="5" />
+                        <polygon points="120,50 145,20 135,50" fill="#ff2a8d" rx="5" />
+                        <!-- Body -->
+                        <circle cx="100" cy="105" r="58" fill="#ff2a8d" />
+                        <!-- Inner Highlight (Glow effect) -->
+                        <circle cx="95" cy="100" r="50" fill="url(#pinkGlowGrad)" />
+                        <!-- Snout -->
+                        <rect x="145" y="95" width="22" height="30" rx="10" fill="#e01b75" />
+                        <circle cx="156" cy="105" r="3.5" fill="#500424" />
+                        <circle cx="156" cy="115" r="3.5" fill="#500424" />
+                        <!-- Eye -->
+                        <circle cx="125" cy="85" r="5" fill="#18181b" />
+                        <circle cx="127" cy="83" r="1.8" fill="#ffffff" />
+                        <!-- Coin Slot -->
+                        <rect x="88" y="47" width="24" height="6" rx="3" fill="#3f001c" />
+                        <!-- Tail -->
+                        <path d="M 44 115 Q 30 115 35 100 Q 40 85 28 88" fill="none" stroke="#ff2a8d" stroke-width="4" stroke-linecap="round" />
+                        
+                        <!-- Gradients definition -->
+                        <defs>
+                            <linearGradient id="pinkGlowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff60ad" />
+                                <stop offset="100%" stop-color="#ff2a8d" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <!-- Custom Coin Pitch / Manual deposit bar -->
+                <div class="w-full z-10 bg-zinc-950/80 p-4 rounded-2xl border border-zinc-800/80">
+                    <p class="text-[11px] text-zinc-400 text-center mb-3 font-semibold uppercase tracking-wider">Tap preset or enter amount below</p>
+                    <div class="grid grid-cols-4 gap-2 mb-3">
+                        <button onclick="feedPiggy(5)" class="bg-zinc-900 hover:bg-pink-900/30 text-zinc-200 hover:text-pink-400 hover:border-pink-500/30 transition-all font-bold py-2 rounded-xl border border-zinc-800 text-sm">+$5</button>
+                        <button onclick="feedPiggy(10)" class="bg-zinc-900 hover:bg-pink-900/30 text-zinc-200 hover:text-pink-400 hover:border-pink-500/30 transition-all font-bold py-2 rounded-xl border border-zinc-800 text-sm">+$10</button>
+                        <button onclick="feedPiggy(25)" class="bg-zinc-900 hover:bg-pink-900/30 text-zinc-200 hover:text-pink-400 hover:border-pink-500/30 transition-all font-bold py-2 rounded-xl border border-zinc-800 text-sm">+$25</button>
+                        <button onclick="feedPiggy(100)" class="bg-zinc-900 hover:bg-pink-900/30 text-zinc-200 hover:text-pink-400 hover:border-pink-500/30 transition-all font-bold py-2 rounded-xl border border-zinc-800 text-sm">+$100</button>
+                    </div>
+
+                    <!-- Custom Custom Input field inside the main action box -->
+                    <div class="flex gap-2">
+                        <div class="relative flex-grow">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm font-bold">$</span>
+                            <input type="number" id="manualDepositInput" placeholder="Enter custom amount" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-pink-500 transition-colors">
+                        </div>
+                        <button onclick="submitManualDeposit()" class="bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-neon-pink">
+                            Deposit
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Savings Challenge Panel (Quick Mini-game mechanic) -->
+            <div class="bg-zinc-900/40 backdrop-blur-md p-6 rounded-3xl border border-zinc-800/80">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-400"></i>
+                        <h2 class="text-md font-bold text-zinc-100">30-Day Savings Sprint</h2>
+                    </div>
+                    <span class="text-xs bg-pink-500/20 text-pink-400 font-bold px-2.5 py-0.5 rounded-full" id="challengeProgressLabel">0 / 30 Completed</span>
+                </div>
+                <p class="text-xs text-zinc-400 mb-4">Save the corresponding dollar value each day to complete the target goal of <strong class="text-zinc-200 font-bold">$465</strong>!</p>
+
+                <!-- Grid of Days -->
+                <div class="grid grid-cols-6 sm:grid-cols-10 gap-2 max-h-[145px] overflow-y-auto pr-1" id="challengeGrid">
+                    <!-- 30 Dynamic day pills will be rendered here -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= RIGHT PANEL: JANICE ADVISOR & TIPS (3 cols) ================= -->
+        <div class="lg:col-span-3 flex flex-col gap-6">
+            
+            <!-- Janice Smart Advisor Interactive Chat -->
+            <div class="bg-zinc-900/60 backdrop-blur-md p-6 rounded-3xl border border-zinc-800/80 flex flex-col h-full min-h-[400px]">
+                <div class="flex items-center gap-2.5 border-b border-zinc-800/80 pb-4 mb-4">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-pink-500/20 flex items-center justify-center border border-pink-500/30">
+                            <!-- Premium animated face or avatar placeholder -->
+                            <i class="fa-solid fa-headset text-pink-400 text-md"></i>
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-zinc-900"></span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-zinc-100">Janice Assistant</h3>
+                        <p class="text-[10px] text-zinc-400">Financial Advisor AI • Online</p>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Screen -->
+                <div class="flex-grow space-y-3 overflow-y-auto max-h-[280px] text-xs pr-1" id="chatScreen">
+                    <div class="bg-zinc-800/50 p-3 rounded-2xl rounded-tl-none border border-zinc-800">
+                        <p class="text-zinc-300">Hello there! I'm <strong>Janice</strong>, your automated saving assistant. What can I help you plan or save today?</p>
+                    </div>
+                </div>
+
+                <!-- Quick Action Prompt Suggestion Pill Buttons -->
+                <div class="mt-4 flex flex-col gap-1.5">
+                    <button onclick="askJanice('Give me an instant custom savings strategy')" class="text-left bg-zinc-900/60 hover:bg-zinc-900 text-[10px] text-pink-400 font-medium px-3 py-2 rounded-xl border border-zinc-800 hover:border-pink-500/30 transition-all">
+                        💡 "Janice, give me an instant saving tip."
+                    </button>
+                    <button onclick="askJanice('How can I achieve my goals faster?')" class="text-left bg-zinc-900/60 hover:bg-zinc-900 text-[10px] text-pink-400 font-medium px-3 py-2 rounded-xl border border-zinc-800 hover:border-pink-500/30 transition-all">
+                        📈 "How can I double my savings?"
+                    </button>
+                </div>
+            </div>
+
+            <!-- Financial Trivia / Encouragement Quote Card -->
+            <div class="bg-gradient-to-tr from-zinc-950 to-zinc-900 p-5 rounded-3xl border border-zinc-800 relative overflow-hidden">
+                <div class="absolute right-2 top-2 text-zinc-800/30 text-6xl font-serif pointer-events-none">“</div>
+                <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Janice's Daily Wisdom</h4>
+                <p class="text-xs text-zinc-300 italic leading-relaxed" id="wisdomQuote">
+                    "Do not save what is left after spending, but spend what is left after saving."
+                </p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ================= BOTTOM SECTION: GRAPH & TRANSACTION HISTORY ================= -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Graphic Savings Progression Trend Chart -->
+            <div class="lg:col-span-7 bg-zinc-900/40 backdrop-blur-md p-6 rounded-3xl border border-zinc-800/80 flex flex-col justify-between min-h-[350px]">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="text-md font-bold text-zinc-100">Savings Velocity Graph</h3>
+                        <p class="text-xs text-zinc-400">Visualizing your growth streak over past transactions</p>
+                    </div>
+                    <span class="text-xs text-zinc-500 uppercase tracking-widest font-bold bg-zinc-950/80 px-3 py-1 rounded-full border border-zinc-800">Cumulative Progress</span>
+                </div>
+                
+                <!-- Chart Container Canvas -->
+                <div class="relative w-full h-[250px] flex items-center justify-center">
+                    <canvas id="savingsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Transaction Ledger -->
+            <div class="lg:col-span-5 bg-zinc-900/40 backdrop-blur-md p-6 rounded-3xl border border-zinc-800/80 flex flex-col justify-between min-h-[350px]">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-md font-bold text-zinc-100">Transaction History</h3>
+                        <div class="flex gap-2">
+                            <select id="transactionFilter" onchange="filterTransactions()" class="bg-zinc-950 text-xs border border-zinc-800 text-zinc-300 rounded-lg px-2 py-1 focus:outline-none">
+                                <option value="all">All Entries</option>
+                                <option value="deposit">Deposits</option>
+                                <option value="withdrawal">Withdrawals</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- History Scroll Box -->
+                    <div class="overflow-y-auto max-h-[220px] space-y-2 pr-1" id="ledgerContainer">
+                        <!-- Dynamic transaction history elements -->
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-zinc-800/80 flex justify-between items-center text-xs text-zinc-500">
+                    <span>Showing recent activities</span>
+                    <button onclick="clearTransactions()" class="text-rose-400 hover:text-rose-300 transition-colors">Clear History</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer Information -->
+    <footer class="text-center text-xs text-zinc-600 mt-12 pt-6 border-t border-zinc-900 max-w-7xl mx-auto w-full px-4">
+        Janice Smart Saving Assistant • Crafted with luxury cyber-chic aesthetics • Live State Simulator.
+    </footer>
+
+    <!-- ================= MODALS OVERLAYS ================= -->
+    
+    <!-- 1. Add Goal Vault Modal -->
+    <div id="addGoalModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-zinc-950 border border-zinc-800 p-6 rounded-3xl max-w-sm w-full mx-4 shadow-neon-pink">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-md font-bold text-zinc-100">Create Savings Vault</h3>
+                <button onclick="closeModal('addGoalModal')" class="text-zinc-500 hover:text-zinc-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="goalForm" onsubmit="createGoal(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-zinc-400 mb-1 font-semibold uppercase">Vault Name</label>
+                    <input type="text" id="goalNameInput" placeholder="e.g., iPhone 18 Pro Max" required class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-pink-500">
+                </div>
+                <div>
+                    <label class="block text-zinc-400 mb-1 font-semibold uppercase">Target Amount ($)</label>
+                    <input type="number" id="goalTargetInput" placeholder="e.g., 1200" required class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-pink-500">
+                </div>
+                <div>
+                    <label class="block text-zinc-400 mb-1 font-semibold uppercase">Vault Icon representation</label>
+                    <select id="goalIconInput" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-pink-500">
+                        <option value="fa-laptop">💻 Electronics & Work</option>
+                        <option value="fa-plane">✈️ Travel & Escapes</option>
+                        <option value="fa-car">🚗 Vehicle / Commute</option>
+                        <option value="fa-home">🏠 House or Rent</option>
+                        <option value="fa-heart">💖 Emergency & Health</option>
+                        <option value="fa-gift">🎁 Gifts & Celebration</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold py-2.5 rounded-xl transition-all shadow-neon-pink">
+                    Build Vault
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Allocation / Goal Feed Modal -->
+    <div id="allocateSavingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-zinc-950 border border-zinc-800 p-6 rounded-3xl max-w-sm w-full mx-4 shadow-neon-pink">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-md font-bold text-zinc-100" id="allocateTitle">Fund Vault</h3>
+                <button onclick="closeModal('allocateSavingsModal')" class="text-zinc-500 hover:text-zinc-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="allocateForm" onsubmit="executeAllocation(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="allocateGoalId">
+                <div>
+                    <p class="text-zinc-400 mb-2">Move funds from your General Unassigned Piggy Bank into this specific vault target.</p>
+                    <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800 flex justify-between">
+                        <span class="text-zinc-500">Unassigned Pool Balance:</span>
+                        <span class="font-bold text-pink-400" id="unassignedPoolModalVal">$0.00</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-zinc-400 mb-1 font-semibold uppercase">Allocation Amount ($)</label>
+                    <input type="number" id="allocateAmountInput" placeholder="Amount to transfer" required class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-pink-500">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('allocateSavingsModal')" class="w-1/2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold py-2.5 rounded-xl border border-zinc-800 transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-1/2 bg-pink-600 hover:bg-pink-500 text-white font-bold py-2.5 rounded-xl transition-all shadow-neon-pink">
+                        Transfer Funds
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Dynamic custom Modal Notification Center (Replacing all alerts) -->
+    <div id="noticeModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-zinc-950 border border-zinc-800 p-6 rounded-3xl max-w-sm w-full mx-4 text-center shadow-neon-pink">
+            <div class="w-12 h-12 rounded-full bg-pink-500/10 border border-pink-500/30 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-bell text-pink-500 text-lg"></i>
+            </div>
+            <h3 class="text-md font-bold text-zinc-100 mb-1" id="noticeTitle">Attention</h3>
+            <p class="text-xs text-zinc-400 mb-4" id="noticeMessage">Action complete.</p>
+            <button onclick="closeModal('noticeModal')" class="bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-bold py-2 px-6 rounded-xl border border-zinc-800 transition-all">
+                Acknowledge
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. Reset Data Confirmation Modal -->
+    <div id="resetModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-zinc-950 border border-zinc-800 p-6 rounded-3xl max-w-sm w-full mx-4 text-center shadow-neon-pink">
+            <div class="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500 text-lg"></i>
+            </div>
+            <h3 class="text-md font-bold text-zinc-100 mb-1">Reset All Savings?</h3>
+            <p class="text-xs text-zinc-400 mb-4">This action will clear all progress, goals, history entries, and challenges. This cannot be undone!</p>
+            <div class="flex gap-2">
+                <button onclick="closeModal('resetModal')" class="w-1/2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-bold py-2.5 rounded-xl border border-zinc-800 transition-all">
+                    Cancel
+                </button>
+                <button onclick="executeResetData()" class="w-1/2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 rounded-xl transition-all shadow-lg">
+                    Confirm Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC AND CORE ALGORITHMS ================= -->
+    <script>
+        // Core local system state fallback values
+        let state = {
+            totalSavings: 0,
+            unassignedSavings: 0,
+            streak: 1,
+            goals: [
+                { id: "g1", name: "Premium Work Station", target: 1500, saved: 450, icon: "fa-laptop" },
+                { id: "g2", name: "Tokyo Vacation", target: 3500, saved: 1200, icon: "fa-plane" },
+                { id: "g3", name: "Emergency Pillow", target: 1000, saved: 200, icon: "fa-heart" }
+            ],
+            challengeDays: [1, 2, 3], // Mocking some completed days
+            transactions: [
+                { id: "t1", type: "deposit", label: "Piggy Bank Load", amount: 450, date: "June 24, 2026" },
+                { id: "t2", type: "deposit", label: "Monthly Bonus Transfer", amount: 1400, date: "June 25, 2026" },
+                { id: "t3", type: "withdrawal", label: "Tokyo Flight Deposit", amount: -400, date: "June 25, 2026" }
+            ]
+        };
+
+        // UI Charts instantiation pointer
+        let savingsChartInstance = null;
+
+        // Custom synthesizer configuration for interactive sound response without external assets
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playChime() {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "sine";
+                // High futuristic coin frequency combination
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5
+                osc.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.1); // E6
+                
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } catch (err) {
+                // Audio Context user gesture guard
+                console.log("Audio feedback enabled upon first click interaction.");
+            }
+        }
+
+        // Beautiful visual dynamic notifications
+        function showNotice(title, message) {
+            document.getElementById('noticeTitle').innerText = title;
+            document.getElementById('noticeMessage').innerText = message;
+            openModal('noticeModal');
+        }
+
+        // Helper function: Open Modal
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        // Helper function: Close Modal
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Initialize dynamic saving charting progression analytics
+        function renderProgressChart() {
+            const ctx = document.getElementById('savingsChart').getContext('2d');
+            
+            // Recompute values based on transactions trend
+            let cumulativeData = [];
+            let timelineLabels = [];
+            let totalRunning = 0;
+            
+            // Map running cumulative sum
+            state.transactions.slice(-7).forEach((t, i) => {
+                totalRunning += t.amount;
+                cumulativeData.push(totalRunning);
+                timelineLabels.push(`Step ${i + 1}`);
+            });
+
+            if (savingsChartInstance) {
+                savingsChartInstance.destroy();
+            }
+
+            // Create luxurious custom pink gradient for chart mapping
+            const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+            gradient.addColorStop(0, 'rgba(255, 42, 141, 0.45)');
+            gradient.addColorStop(1, 'rgba(255, 42, 141, 0)');
+
+            savingsChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: timelineLabels.length ? timelineLabels : ["Start"],
+                    datasets: [{
+                        label: 'Accumulated Savings ($)',
+                        data: cumulativeData.length ? cumulativeData : [0],
+                        borderColor: '#ff2a8d',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#ff2a8d',
+                        pointHoverRadius: 7,
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.35,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#1f1f2e' },
+                            ticks: { color: '#71717a', font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { color: '#1f1f2e' },
+                            ticks: { color: '#71717a', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update dashboard indicators and re-calculate savings targets
+        function refreshDashboard() {
+            // Recalculate total savings & pool allocations
+            const totalInVaults = state.goals.reduce((sum, g) => sum + g.saved, 0);
+            state.totalSavings = totalInVaults + state.unassignedSavings;
+
+            document.getElementById('globalBalance').innerText = `$${state.totalSavings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('savingStreakBadge').innerText = `🔥 ${state.streak} Day Streak`;
+            
+            // Dynamic overall percentage
+            const totalTargetVal = state.goals.reduce((sum, g) => sum + g.target, 0) || 1000;
+            const progressRatio = Math.min((state.totalSavings / totalTargetVal) * 100, 100);
+            document.getElementById('overallPercent').innerText = `${Math.round(progressRatio)}%`;
+            document.getElementById('overallProgressBar').style.width = `${progressRatio}%`;
+
+            renderGoalsList();
+            renderChallengeBoard();
+            renderTransactionLedger();
+            renderProgressChart();
+        }
+
+        // Dynamic rendering of custom saving goals list cards
+        function renderGoalsList() {
+            const container = document.getElementById('goalsContainer');
+            container.innerHTML = '';
+
+            if (state.goals.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-48 text-center text-zinc-500">
+                        <i class="fa-regular fa-folder-open text-3xl mb-2"></i>
+                        <p class="text-xs">No active vaults currently setup.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            state.goals.forEach(goal => {
+                const percent = Math.min(Math.round((goal.saved / goal.target) * 100), 100);
+                
+                const card = document.createElement('div');
+                card.className = "bg-zinc-950/60 p-4 rounded-2xl border border-zinc-800/80 hover:border-pink-500/20 transition-all flex flex-col justify-between";
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center border border-pink-500/20">
+                                <i class="fa-solid ${goal.icon} text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-zinc-200">${goal.name}</h4>
+                                <span class="text-[10px] text-zinc-500">Target: $${goal.target}</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="promptAllocation('${goal.id}', '${goal.name}')" class="bg-pink-600/10 text-pink-400 hover:bg-pink-600 hover:text-white transition-all text-[10px] font-bold px-2 py-1 rounded" title="Fund Goal">
+                                <i class="fa-solid fa-circle-dollar-to-slot mr-1"></i>Fund
+                            </button>
+                            <button onclick="deleteGoal('${goal.id}')" class="text-zinc-600 hover:text-rose-400 text-[10px] px-1 transition-all" title="Remove Goal">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-1.5 pt-2">
+                        <div class="flex justify-between text-[10px] text-zinc-400">
+                            <span>Saved: <strong>$${goal.saved}</strong></span>
+                            <span class="font-bold text-pink-400">${percent}%</span>
+                        </div>
+                        <div class="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-pink-500 h-full transition-all duration-500 rounded-full" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Interaction action: Fed piggy logic with sound, coin spawn animation and value logic
+        function feedPiggy(amount) {
+            playChime();
+            
+            // Shake the SVG piggy element visually
+            const svg = document.getElementById('piggySVG');
+            svg.classList.add('shake-active');
+            setTimeout(() => {
+                svg.classList.remove('shake-active');
+            }, 400);
+
+            // Spawn floating coin animation inside element
+            spawnCoin();
+
+            // Adjust state value logic
+            state.unassignedSavings += amount;
+            
+            // Push dynamic historical log entry
+            state.transactions.push({
+                id: `t_${Date.now()}`,
+                type: 'deposit',
+                label: `Piggy feed (General fund)`,
+                amount: amount,
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            });
+
+            // Adjust saving streak logic based on micro interaction
+            if (Math.random() > 0.6) {
+                state.streak++;
+            }
+
+            refreshDashboard();
+        }
+
+        // Triggered upon input field manual submissions
+        function submitManualDeposit() {
+            const input = document.getElementById('manualDepositInput');
+            const amt = parseFloat(input.value);
+            if (isNaN(amt) || amt <= 0) {
+                showNotice('Invalid Amount', 'Please provide a valid numeric value greater than zero.');
+                return;
+            }
+            feedPiggy(amt);
+            input.value = '';
+        }
+
+        // Spawn dynamic aesthetic absolute layout coin element
+        function spawnCoin() {
+            const animContainer = document.getElementById('animationContainer');
+            const coin = document.createElement('div');
+            
+            // Random horizontal entry offset
+            const offsetLeft = Math.floor(Math.random() * 40) - 20; 
+
+            coin.className = "absolute text-amber-400 text-xl font-bold z-20 pointer-events-none coin-animation";
+            coin.style.left = `calc(50% + ${offsetLeft}px)`;
+            coin.style.top = `30%`;
+            coin.innerHTML = `<i class="fa-solid fa-circle-dollar-to-slot text-pink-400 drop-shadow-[0_0_8px_rgba(244,114,182,0.8)]"></i>`;
+            
+            animContainer.appendChild(coin);
+            setTimeout(() => {
+                coin.remove();
+            }, 600);
+        }
+
+        // Setup details and allocate from overall pool funds to dedicated vaults
+        function promptAllocation(id, name) {
+            document.getElementById('allocateGoalId').value = id;
+            document.getElementById('allocateTitle').innerText = `Fund "${name}"`;
+            document.getElementById('unassignedPoolModalVal').innerText = `$${state.unassignedSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            openModal('allocateSavingsModal');
+        }
+
+        function executeAllocation(event) {
+            event.preventDefault();
+            const id = document.getElementById('allocateGoalId').value;
+            const amt = parseFloat(document.getElementById('allocateAmountInput').value);
+
+            if (isNaN(amt) || amt <= 0) {
+                showNotice('Invalid Transfer', 'Please provide an allocation amount greater than 0.');
+                return;
+            }
+
+            if (amt > state.unassignedSavings) {
+                showNotice('Insufficient Unassigned Balance', 'You cannot allocate more than what is present in your general Piggy Bank pool.');
+                return;
+            }
+
+            // Deduct from general fund and add to designated goal mapping
+            const goal = state.goals.find(g => g.id === id);
+            if (goal) {
+                state.unassignedSavings -= amt;
+                goal.saved += amt;
+                
+                state.transactions.push({
+                    id: `t_${Date.now()}`,
+                    type: 'deposit',
+                    label: `Fund assigned to: ${goal.name}`,
+                    amount: amt,
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                });
+
+                closeModal('allocateSavingsModal');
+                document.getElementById('allocateAmountInput').value = '';
+                
+                playChime();
+                showNotice('Allocation Secured!', `Successfully moved $${amt} into the "${goal.name}" vault!`);
+                refreshDashboard();
+            }
+        }
+
+        // Process creation of a brand new vault
+        function createGoal(event) {
+            event.preventDefault();
+            const name = document.getElementById('goalNameInput').value;
+            const target = parseFloat(document.getElementById('goalTargetInput').value);
+            const icon = document.getElementById('goalIconInput').value;
+
+            if (!name || isNaN(target) || target <= 0) return;
+
+            const newVault = {
+                id: `g_${Date.now()}`,
+                name: name,
+                target: target,
+                saved: 0,
+                icon: icon
+            };
+
+            state.goals.push(newVault);
+            closeModal('addGoalModal');
+            document.getElementById('goalForm').reset();
+            
+            showNotice('Vault Constructed', `Your new savings goal for "${name}" has been registered successfully.`);
+            refreshDashboard();
+        }
+
+        // Remove a selected vault and return any allocated money back to Piggy bank
+        function deleteGoal(id) {
+            const goalIndex = state.goals.findIndex(g => g.id === id);
+            if (goalIndex !== -1) {
+                const goal = state.goals[goalIndex];
+                // Refund money to general bank pool
+                state.unassignedSavings += goal.saved;
+                state.goals.splice(goalIndex, 1);
+                
+                showNotice('Vault Released', `The vault was deleted. All associated funds ($${goal.saved}) have been returned to your General Piggy Bank.`);
+                refreshDashboard();
+            }
+        }
+
+        // Render 30 Day sprint progress grid blocks
+        function renderChallengeBoard() {
+            const grid = document.getElementById('challengeGrid');
+            grid.innerHTML = '';
+
+            for (let day = 1; day <= 30; day++) {
+                const isCompleted = state.challengeDays.includes(day);
+                const pill = document.createElement('button');
+                
+                pill.className = `p-2 rounded-xl text-xs font-bold transition-all text-center flex flex-col justify-between items-center h-12 border ${
+                    isCompleted 
+                    ? 'bg-pink-600/20 text-pink-400 border-pink-500/40 shadow-neon-pink' 
+                    : 'bg-zinc-950/60 hover:bg-zinc-900 text-zinc-500 border-zinc-800 hover:text-zinc-300'
+                }`;
+                
+                pill.innerHTML = `
+                    <span class="text-[9px] text-zinc-400 block uppercase">D${day}</span>
+                    <span class="text-xs">$${day}</span>
+                `;
+                
+                // Add click toggle functionality
+                pill.onclick = () => toggleChallengeDay(day);
+                grid.appendChild(pill);
+            }
+
+            document.getElementById('challengeProgressLabel').innerText = `${state.challengeDays.length} / 30 Completed`;
+        }
+
+        // Toggle selected Day challenge achievement and update financial progress
+        function toggleChallengeDay(day) {
+            playChime();
+            const index = state.challengeDays.indexOf(day);
+            if (index === -1) {
+                // Check in
+                state.challengeDays.push(day);
+                // Contribute to general piggy savings automatically
+                state.unassignedSavings += day;
+                
+                state.transactions.push({
+                    id: `t_${Date.now()}`,
+                    type: 'deposit',
+                    label: `Day ${day} Savings Challenge Complete`,
+                    amount: day,
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                });
+                
+                showNotice('Challenge Progressed!', `Day ${day} challenge achieved! Added $${day} to your general bank!`);
+            } else {
+                // Undo check in
+                state.challengeDays.splice(index, 1);
+                state.unassignedSavings = Math.max(0, state.unassignedSavings - day);
+                
+                state.transactions.push({
+                    id: `t_${Date.now()}`,
+                    type: 'withdrawal',
+                    label: `Day ${day} Challenge Reset`,
+                    amount: -day,
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                });
+            }
+
+            refreshDashboard();
+        }
+
+        // Janice Smart Assistant responses system mapping context
+        const janicePresetResponses = {
+            "Give me an instant custom savings strategy": [
+                "I suggest setting up the **50/30/20 budget framework**: Allocating 50% for your essential needs, 30% for wants, and instantly moving 20% directly into Janice's unassigned piggy bank pool!",
+                "Try cutting down on minor recurring subscriptions. Canceling one $15/month service adds up to $180 towards your savings goals per year!",
+                "Implement the **72-Hour Rule**: When you feel like buying an item, wait 72 hours. If you still want it, purchase it. Often, the urge passes and you save money!",
+                "Set a micro-saving rule: Every Friday, move exactly $15 into your Janice savings bank automatically. That's $780 in passive growth!"
+            ],
+            "How can I achieve my goals faster?": [
+                "Consider setting priority limits on your vaults. Focus all extra unassigned funds on a single vault first rather than splitting across multiple targets to build compounding motivation!",
+                "Boost your income by micro-freelancing or hosting yard sales. Directly channel every penny of side-hustle money into your high-priority vaults.",
+                "Review your monthly expenses closely. Packing your lunch twice a week instead of dining out can free up an extra $100 per month for your travel goals!"
+            ]
+        };
+
+        function askJanice(question) {
+            const chatScreen = document.getElementById('chatScreen');
+            
+            // Append User Question
+            const userMsg = document.createElement('div');
+            userMsg.className = "bg-pink-600/10 p-3 rounded-2xl rounded-tr-none border border-pink-500/20 text-right text-pink-300 ml-4";
+            userMsg.innerHTML = `<p>${question}</p>`;
+            chatScreen.appendChild(userMsg);
+            
+            // Auto scroll to bottom
+            chatScreen.scrollTop = chatScreen.scrollHeight;
+
+            // Trigger simulated typing delay
+            setTimeout(() => {
+                const responses = janicePresetResponses[question] || [
+                    "I'm continuously monitoring your savings consistency! You have shown great progress, especially with your savings milestones. Keep feeding the Piggy!"
+                ];
+                const selectedResp = responses[Math.floor(Math.random() * responses.length)];
+                
+                const janiceMsg = document.createElement('div');
+                janiceMsg.className = "bg-zinc-800/50 p-3 rounded-2xl rounded-tl-none border border-zinc-800 text-left text-zinc-300 mr-4 animate-fade-in";
+                janiceMsg.innerHTML = `
+                    <p class="font-bold text-pink-400 mb-1">Janice:</p>
+                    <p>${selectedResp}</p>
+                `;
+                chatScreen.appendChild(janiceMsg);
+                chatScreen.scrollTop = chatScreen.scrollHeight;
+                
+                // Play audio confirmation chime
+                playChime();
+            }, 850);
+        }
+
+        // Render detailed dynamic table of transaction activities
+        function renderTransactionLedger() {
+            const container = document.getElementById('ledgerContainer');
+            const filterValue = document.getElementById('transactionFilter').value;
+            container.innerHTML = '';
+
+            const filtered = state.transactions.filter(t => {
+                if (filterValue === 'all') return true;
+                if (filterValue === 'deposit' && t.amount >= 0) return true;
+                if (filterValue === 'withdrawal' && t.amount < 0) return true;
+                return false;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-zinc-500 py-8 text-xs">
+                        No transactions found for this filter.
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.reverse().forEach(t => {
+                const item = document.createElement('div');
+                item.className = "bg-zinc-950/50 px-4 py-2.5 rounded-xl border border-zinc-800/60 flex justify-between items-center hover:bg-zinc-900/30 transition-all";
+                
+                const isPositive = t.amount >= 0;
+                
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-2.5 h-2.5 rounded-full ${isPositive ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.4)]'}"></span>
+                        <div>
+                            <p class="text-xs font-semibold text-zinc-200">${t.label}</p>
+                            <span class="text-[9px] text-zinc-500">${t.date}</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${isPositive ? '+' : ''}$${t.amount.toLocaleString()}
+                    </span>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function filterTransactions() {
+            renderTransactionLedger();
+        }
+
+        // Empty current dynamic ledger log data
+        function clearTransactions() {
+            state.transactions = [];
+            state.unassignedSavings = 0;
+            refreshDashboard();
+            showNotice('History Cleared', 'All transaction listings and logs have been wiped successfully.');
+        }
+
+        // Clean slate reset of the local simulated application structures
+        function executeResetData() {
+            state = {
+                totalSavings: 0,
+                unassignedSavings: 0,
+                streak: 1,
+                goals: [],
+                challengeDays: [],
+                transactions: []
+            };
+            closeModal('resetModal');
+            refreshDashboard();
+            showNotice('System Rebooted', 'Welcome to Janice! All saved indicators have been completely set to zero.');
+        }
+
+        // Run essential initialization metrics on document bootup
+        window.onload = function() {
+            refreshDashboard();
+        };
+    </script>
+</body>
+</html>
